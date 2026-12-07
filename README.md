@@ -24,5 +24,5 @@ Utilizatorul apasă butonul de start, citește întrebările și alege unul dint
 
 Am folosit AI-ul pentru a înțelege codul, a identifica și corecta erori, a construi funcționalitățile quizului și a pregăti prezentarea proiectului. Am testat aplicația și am verificat modificările făcute.
 
-## AUTOR SI CLASA ##
+## Autor si clasa ##
 Oros Diana, 11C
