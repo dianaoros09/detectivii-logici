@@ -185,19 +185,23 @@ niveluriAventura.forEach(function(nivel) {
     nivel.addEventListener("click", function() {
 
         if (nivel.classList.contains("locked")) {
-            alert("🔒 Acest nivel este încă blocat! Termină mai întâi misiunea anterioară.");
+            alert("🔒 Acest nivel este încă blocat!");
             return;
         }
 
         const numarNivel = nivel.dataset.level;
 
-if (numarNivel === "1") {
-    aventuraSection.querySelector(".adventure-header").hidden = true;
-    aventuraSection.querySelector(".adventure-map").hidden = true;
+        if (numarNivel === "1") {
+            aventuraSection.querySelector(".adventure-header").hidden = true;
+            aventuraSection.querySelector(".adventure-map").hidden = true;
 
-    document.getElementById("misiune-container").hidden = false;
-}
+            document.getElementById("misiune-container").hidden = false;
 
+            indexMisiune = 0;
+            scorMisiune = 0;
+
+            afiseazaIntrebareMisiune();
+        }
     });
 });
 
