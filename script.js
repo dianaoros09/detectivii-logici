@@ -191,9 +191,12 @@ niveluriAventura.forEach(function(nivel) {
 
         const numarNivel = nivel.dataset.level;
 
-        if (numarNivel === "1") {
-            alert("🏡 Bine ai venit în Satul misterios! Pregătește-te pentru prima misiune!");
-        }
+if (numarNivel === "1") {
+    aventuraSection.querySelector(".adventure-header").hidden = true;
+    aventuraSection.querySelector(".adventure-map").hidden = true;
+
+    document.getElementById("misiune-container").hidden = false;
+}
 
     });
 });
