@@ -12,7 +12,7 @@ Utilizatorul apasă butonul de start, citește întrebările și alege unul dint
 
 ## Linkul aplicației
 
-[Adaugă aici adresa aplicației publicate pe GitHub Pages]
+[(https://dianaoros09.github.io/detectivii-logici/)]
 
 ## Tehnologii folosite
 
