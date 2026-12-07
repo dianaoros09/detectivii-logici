@@ -782,3 +782,69 @@
         font-size: 23px;
     }
 }
+/* ===== MISIUNEA SATUL MISTERIOS ===== */
+
+#misiune-container {
+    background: linear-gradient(135deg, #fff0f6, #e8f7ff);
+    border-radius: 22px;
+    padding: 30px;
+    margin: 25px auto;
+    max-width: 700px;
+    text-align: center;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+}
+
+#misiune-container h2 {
+    color: #E85D9E;
+    font-size: 28px;
+}
+
+#misiune-container h3 {
+    color: #159A9C;
+    margin: 25px 0;
+}
+
+#progres-misiune {
+    color: #159A9C;
+    font-weight: bold;
+}
+
+#raspunsuri-misiune button {
+    background: white;
+    color: #159A9C;
+    border: 2px solid #E85D9E;
+    border-radius: 12px;
+    padding: 12px 20px;
+    margin: 7px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+#raspunsuri-misiune button:hover:not(:disabled) {
+    background: #ffe0ef;
+    transform: translateY(-2px);
+}
+
+#raspunsuri-misiune button:disabled {
+    opacity: 0.7;
+    cursor: default;
+}
+
+#mesaj-misiune {
+    font-weight: bold;
+    color: #159A9C;
+    margin: 20px;
+}
+
+@media (max-width: 600px) {
+    #misiune-container {
+        padding: 18px;
+        margin: 15px;
+    }
+
+    #raspunsuri-misiune button {
+        width: 100%;
+        margin: 5px 0;
+    }
+}
