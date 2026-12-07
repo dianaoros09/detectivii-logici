@@ -23,3 +23,6 @@ Utilizatorul apasă butonul de start, citește întrebările și alege unul dint
 ## Cum am folosit inteligența artificială?
 
 Am folosit AI-ul pentru a înțelege codul, a identifica și corecta erori, a construi funcționalitățile quizului și a pregăti prezentarea proiectului. Am testat aplicația și am verificat modificările făcute.
+
+## AUTOR SI CLASA ##
+Oros Diana, 11C
