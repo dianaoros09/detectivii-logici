@@ -200,3 +200,130 @@ if (numarNivel === "1") {
 
     });
 });
+
+ // ===== MISIUNEA SATUL MISTERIOS =====
+
+const intrebariMisiune = [
+    {
+        text: "Într-un sat sunt 3 case. Fiecare are 2 ferestre. Câte ferestre sunt?",
+        variante: ["5", "6", "8"],
+        corect: 1
+    },
+    {
+        text: "Ce număr lipsește: 3, 6, 9, __, 15?",
+        variante: ["10", "12", "13"],
+        corect: 1
+    },
+    {
+        text: "Ana este mai mare decât Maria, iar Maria decât Ioana. Cine este cea mai mică?",
+        variante: ["Ana", "Maria", "Ioana"],
+        corect: 2
+    },
+    {
+        text: "Dacă astăzi este marți, ce zi va fi peste 3 zile?",
+        variante: ["Joi", "Vineri", "Sâmbătă"],
+        corect: 1
+    },
+    {
+        text: "Un fermier are 5 oi. Toate în afară de 2 pleacă. Câte rămân?",
+        variante: ["2", "3", "5"],
+        corect: 0
+    }
+];
+
+let indexMisiune = 0;
+let scorMisiune = 0;
+let raspunsDatMisiune = false;
+
+function afiseazaIntrebareMisiune() {
+    const intrebare = intrebariMisiune[indexMisiune];
+
+    document.getElementById("progres-misiune").textContent =
+        "Întrebarea " + (indexMisiune + 1) +
+        " din " + intrebariMisiune.length;
+
+    document.getElementById("intrebare-misiune").textContent =
+        intrebare.text;
+
+    document.getElementById("mesaj-misiune").textContent = "";
+
+    const zona = document.getElementById("raspunsuri-misiune");
+    zona.innerHTML = "";
+    raspunsDatMisiune = false;
+
+    intrebare.variante.forEach(function(varianta, i) {
+        const buton = document.createElement("button");
+        buton.textContent = varianta;
+
+        buton.addEventListener("click", function() {
+            verificaRaspunsMisiune(i);
+        });
+
+        zona.appendChild(buton);
+    });
+}
+
+function verificaRaspunsMisiune(alegere) {
+    if (raspunsDatMisiune) return;
+
+    raspunsDatMisiune = true;
+
+    const intrebare = intrebariMisiune[indexMisiune];
+    const zona = document.getElementById("raspunsuri-misiune");
+    const mesaj = document.getElementById("mesaj-misiune");
+
+    if (alegere === intrebare.corect) {
+        scorMisiune += 10;
+        mesaj.textContent = "Corect! Ai câștigat 10 XP! ⭐";
+    } else {
+        mesaj.textContent =
+            "Nu chiar! Răspunsul corect era: " +
+            intrebare.variante[intrebare.corect];
+    }
+
+    zona.querySelectorAll("button").forEach(function(buton) {
+        buton.disabled = true;
+    });
+
+    const urmator = document.createElement("button");
+
+    urmator.textContent =
+        indexMisiune === intrebariMisiune.length - 1
+            ? "Finalizează misiunea"
+            : "Următoarea întrebare →";
+
+    urmator.addEventListener("click", function() {
+        indexMisiune++;
+
+        if (indexMisiune < intrebariMisiune.length) {
+            afiseazaIntrebareMisiune();
+        } else {
+            finalizeazaMisiune();
+        }
+    });
+
+    zona.appendChild(urmator);
+}
+
+function finalizeazaMisiune() {
+    document.getElementById("intrebare-misiune").textContent =
+        "🎉 Ai terminat Satul Misterios!";
+
+    document.getElementById("progres-misiune").textContent =
+        "Misiune finalizată!";
+
+    document.getElementById("raspunsuri-misiune").innerHTML = "";
+
+    document.getElementById("mesaj-misiune").textContent =
+        "Ai obținut " + scorMisiune +
+        " XP din 50 posibile! Felicitări, detectivule!";
+}
+
+// Revenire la hartă
+
+document.getElementById("inapoi-harta").addEventListener("click", function() {
+    document.getElementById("misiune-container").hidden = true;
+
+    aventuraSection.querySelector(".adventure-header").hidden = false;
+    aventuraSection.querySelector(".adventure-map").hidden = false;
+});
