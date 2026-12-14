@@ -177,93 +177,336 @@ if (butonAventura && aventuraSection && butonInapoi) {
     });
 }
 
+// ========================================
+// AVENTURA - PROGRES, XP SI INSIGNE
+// ========================================
 
-// ===== NIVELURI AVENTURĂ =====
+// 1. SALVAREA PROGRESULUI
 
-const niveluriAventura = document.querySelectorAll(".adventure-node");
+const XP_INITIAL = 350;
 
-const misiuneContainer = document.getElementById("misiune-container");
-const hartaAventura = aventuraSection.querySelector(".adventure-map");
-const antetAventura = aventuraSection.querySelector(".adventure-header");
+const xpSalvat = localStorage.getItem("xpTotal");
 
-niveluriAventura.forEach(function(nivel) {
+let xpTotal = xpSalvat === null
+    ? XP_INITIAL
+    : Number(xpSalvat);
 
-    nivel.addEventListener("click", function() {
+if (!Number.isFinite(xpTotal)) {
+    xpTotal = XP_INITIAL;
+}
 
-        if (nivel.classList.contains("locked")) {
-            alert("🔒 Acest nivel este încă blocat!");
-            return;
-        }
+let misiuniFinalizate = JSON.parse(
+    localStorage.getItem("misiuniFinalizate") || "[]"
+);
 
-        const numarNivel = nivel.dataset.level;
+let insigneObtinue = JSON.parse(
+    localStorage.getItem("insigneObtinue") || "[]"
+);
 
-        if (numarNivel === "1") {
+let nivelDeblocat = Number(
+    localStorage.getItem("nivelDeblocat") || 1
+);
 
-            antetAventura.hidden = true;
-            hartaAventura.hidden = true;
-            misiuneContainer.hidden = false;
-
-            indexMisiune = 0;
-            scorMisiune = 0;
-
-            afiseazaIntrebareMisiune();
-        }
-
-    });
-
-});
+nivelDeblocat = Math.max(1, nivelDeblocat);
 
 
-// ===== ÎNTREBĂRILE MISIUNII =====
+// 2. ELEMENTELE HTML
 
-const intrebariMisiune = [
+const niveluriAventura =
+    document.querySelectorAll(".adventure-node");
+
+const misiuneContainer =
+    document.getElementById("misiune-container");
+
+const hartaAventura =
+    aventuraSection.querySelector(".adventure-map");
+
+const antetAventura =
+    aventuraSection.querySelector(".adventure-header");
+
+const xpElement =
+    document.getElementById("xp-total");
+
+const insigneElement =
+    document.getElementById("insigne-total");
+
+
+// 3. DATELE CELOR CINCI MISIUNI
+
+const misiuni = [
 
     {
-        text: "🏡 În sat sunt 4 case. Fiecare are 3 ferestre. Câte ferestre sunt în total?",
-        variante: ["7", "12", "16"],
-        corect: 1
+        titlu: "🏡 Satul misterios",
+        insigna: "🏡 Detectivul satului",
+        intrebari: [
+            {
+                text: "Într-un sat sunt 3 case. Fiecare are 2 ferestre. Câte ferestre sunt?",
+                variante: ["5", "6", "8"],
+                corect: 1
+            },
+            {
+                text: "Ce număr lipsește: 3, 6, 9, __, 15?",
+                variante: ["10", "12", "13"],
+                corect: 1
+            },
+            {
+                text: "Ana este mai mare decât Maria, iar Maria decât Ioana. Cine este cea mai mică?",
+                variante: ["Ana", "Maria", "Ioana"],
+                corect: 2
+            },
+            {
+                text: "Dacă astăzi este marți, ce zi va fi peste 3 zile?",
+                variante: ["Joi", "Vineri", "Sâmbătă"],
+                corect: 1
+            },
+            {
+                text: "Un fermier are 5 oi. Toate în afară de 2 pleacă. Câte rămân?",
+                variante: ["2", "3", "5"],
+                corect: 0
+            }
+        ]
     },
 
     {
-        text: "🔎 Un detectiv găsește șirul: 2, 5, 8, 11, __. Ce număr urmează?",
-        variante: ["13", "14", "15"],
-        corect: 1
+        titlu: "🌳 Pădurea secretelor",
+        insigna: "🌳 Exploratorul pădurii",
+        intrebari: [
+            {
+                text: "Ce număr urmează: 4, 8, 12, 16, ...?",
+                variante: ["18", "20", "22"],
+                corect: 1
+            },
+            {
+                text: "Care simbol este diferit: ⭐ ⭐ 🌙 ⭐?",
+                variante: ["Primul", "Al treilea", "Al patrulea"],
+                corect: 1
+            },
+            {
+                text: "Ai 3 mere și primești încă 4. Câte ai?",
+                variante: ["6", "7", "8"],
+                corect: 1
+            },
+            {
+                text: "Ce literă urmează: A, C, E, G, ...?",
+                variante: ["H", "I", "J"],
+                corect: 1
+            },
+            {
+                text: "Toate florile din grădină sunt roșii. Trandafirul este o floare din grădină. Ce culoare are?",
+                variante: ["Roșie", "Albastră", "Nu știm"],
+                corect: 0
+            }
+        ]
     },
 
     {
-        text: "🕵️ Ana este mai înaltă decât Maria. Maria este mai înaltă decât Ioana. Cine este cea mai scundă?",
-        variante: ["Ana", "Maria", "Ioana"],
-        corect: 2
+        titlu: "🏰 Castelul enigmelor",
+        insigna: "🏰 Maestrul enigmelor",
+        intrebari: [
+            {
+                text: "Dacă 5 creioane costă 10 lei, cât costă un creion?",
+                variante: ["2 lei", "5 lei", "10 lei"],
+                corect: 0
+            },
+            {
+                text: "Ce număr urmează: 1, 4, 9, 16, ...?",
+                variante: ["20", "25", "30"],
+                corect: 1
+            },
+            {
+                text: "Toți detectivii sunt atenți. Alex este detectiv. Ce putem spune?",
+                variante: ["Alex este atent", "Alex este profesor", "Nu știm"],
+                corect: 0
+            },
+            {
+                text: "Care număr este mai mare?",
+                variante: ["0,8", "0,5", "Sunt egale"],
+                corect: 0
+            },
+            {
+                text: "Dacă ieri a fost luni, ce zi este mâine?",
+                variante: ["Marți", "Miercuri", "Joi"],
+                corect: 1
+            }
+        ]
     },
 
     {
-        text: "🔐 Codul secret este format din dublul lui 6 plus 3. Care este codul?",
-        variante: ["12", "15", "18"],
-        corect: 1
+        titlu: "🚂 Trenul misterios",
+        insigna: "🚂 Călătorul isteț",
+        intrebari: [
+            {
+                text: "Trenul are 4 vagoane. În fiecare sunt 6 persoane. Câte persoane sunt?",
+                variante: ["20", "24", "28"],
+                corect: 1
+            },
+            {
+                text: "Ce număr urmează: 100, 90, 80, 70, ...?",
+                variante: ["50", "60", "65"],
+                corect: 1
+            },
+            {
+                text: "Un tren pleacă la 10:00 și călătorește 2 ore. Când ajunge?",
+                variante: ["11:00", "12:00", "13:00"],
+                corect: 1
+            },
+            {
+                text: "Care număr nu se potrivește: 2, 4, 6, 9, 8?",
+                variante: ["4", "6", "9"],
+                corect: 2
+            },
+            {
+                text: "Dacă 3 bilete costă 15 lei, cât costă 2 bilete?",
+                variante: ["5 lei", "10 lei", "15 lei"],
+                corect: 1
+            }
+        ]
     },
 
     {
-        text: "🌟 Într-un coș sunt 10 mere. Detectivul ia toate merele în afară de 3. Câte mere rămân în coș?",
-        variante: ["3", "7", "10"],
-        corect: 0
+        titlu: "💎 Comoara pierdută",
+        insigna: "💎 Descoperitorul comorii",
+        intrebari: [
+            {
+                text: "Ce număr urmează: 2, 6, 18, 54, ...?",
+                variante: ["108", "162", "216"],
+                corect: 1
+            },
+            {
+                text: "Un număr înmulțit cu 4 este 36. Care este numărul?",
+                variante: ["8", "9", "10"],
+                corect: 1
+            },
+            {
+                text: "Dacă toate diamantele sunt pietre prețioase și rubinul este o piatră prețioasă, este sigur că rubinul este diamant?",
+                variante: ["Da", "Nu", "Nu se poate concluziona"],
+                corect: 2
+            },
+            {
+                text: "Care este jumătatea lui 3/4?",
+                variante: ["1/4", "3/8", "2/4"],
+                corect: 1
+            },
+            {
+                text: "Un cod are suma cifrelor egală cu 12. Care variantă respectă regula?",
+                variante: ["345", "426", "531"],
+                corect: 1
+            }
+        ]
     }
 
 ];
 
+
+// 4. VARIABILELE MISIUNII
+
+let nivelCurent = 1;
 let indexMisiune = 0;
 let scorMisiune = 0;
 let raspunsDatMisiune = false;
 
 
-// ===== AFIȘAREA ÎNTREBĂRILOR =====
+// 5. SALVAREA SI AFISAREA PROGRESULUI
+
+function salveazaProgresAventura() {
+
+    localStorage.setItem("xpTotal", xpTotal);
+
+    localStorage.setItem(
+        "misiuniFinalizate",
+        JSON.stringify(misiuniFinalizate)
+    );
+
+    localStorage.setItem(
+        "insigneObtinue",
+        JSON.stringify(insigneObtinue)
+    );
+
+    localStorage.setItem(
+        "nivelDeblocat",
+        nivelDeblocat
+    );
+
+}
+
+function actualizeazaProgresAventura() {
+
+    xpElement.textContent = "⭐ " + xpTotal + " XP";
+
+    insigneElement.textContent =
+        "🏅 Insigne obținute: " +
+        insigneObtinue.length + "/5";
+
+    niveluriAventura.forEach(function(nivel) {
+
+        const numar = Number(nivel.dataset.level);
+
+        const status = nivel.querySelector(".node-status");
+
+        nivel.classList.toggle(
+            "locked",
+            numar > nivelDeblocat
+        );
+
+        nivel.classList.toggle(
+            "unlocked",
+            numar <= nivelDeblocat
+        );
+
+        if (misiuniFinalizate.includes(numar)) {
+
+            status.textContent = "🏆 Finalizat";
+
+        } else if (numar <= nivelDeblocat) {
+
+            status.textContent = "🔓 Disponibil";
+
+        } else {
+
+            status.textContent = "🔒 Blocat";
+
+        }
+
+    });
+
+}
+
+
+// 6. DESCHIDEREA UNEI MISIUNI
+
+function deschideMisiune(nivel) {
+
+    nivelCurent = nivel;
+
+    indexMisiune = 0;
+    scorMisiune = 0;
+
+    const misiune = misiuni[nivel - 1];
+
+    misiuneContainer.querySelector("h2").textContent =
+        misiune.titlu;
+
+    antetAventura.hidden = true;
+    hartaAventura.hidden = true;
+
+    misiuneContainer.hidden = false;
+
+    afiseazaIntrebareMisiune();
+
+}
+
+
+// 7. AFISAREA INTREBARILOR
 
 function afiseazaIntrebareMisiune() {
 
-    const intrebare = intrebariMisiune[indexMisiune];
+    const intrebari = misiuni[nivelCurent - 1].intrebari;
+
+    const intrebare = intrebari[indexMisiune];
 
     document.getElementById("progres-misiune").textContent =
         "Întrebarea " + (indexMisiune + 1) +
-        " din " + intrebariMisiune.length;
+        " din " + intrebari.length;
 
     document.getElementById("scor-misiune").textContent =
         "⭐ " + scorMisiune + " XP";
@@ -287,7 +530,9 @@ function afiseazaIntrebareMisiune() {
         buton.classList.add("mission-answer");
 
         buton.addEventListener("click", function() {
+
             verificaRaspunsMisiune(i);
+
         });
 
         zona.appendChild(buton);
@@ -297,7 +542,7 @@ function afiseazaIntrebareMisiune() {
 }
 
 
-// ===== VERIFICAREA RĂSPUNSURILOR =====
+// 8. VERIFICAREA RASPUNSURILOR
 
 function verificaRaspunsMisiune(alegere) {
 
@@ -305,9 +550,11 @@ function verificaRaspunsMisiune(alegere) {
 
     raspunsDatMisiune = true;
 
-    const intrebare = intrebariMisiune[indexMisiune];
+    const intrebare =
+        misiuni[nivelCurent - 1].intrebari[indexMisiune];
 
     const zona = document.getElementById("raspunsuri-misiune");
+
     const mesaj = document.getElementById("mesaj-misiune");
 
     if (alegere === intrebare.corect) {
@@ -320,7 +567,7 @@ function verificaRaspunsMisiune(alegere) {
     } else {
 
         mesaj.textContent =
-            "💡 Nu chiar! Răspunsul corect era: " +
+            "💡 Răspunsul corect era: " +
             intrebare.variante[intrebare.corect];
 
     }
@@ -328,8 +575,10 @@ function verificaRaspunsMisiune(alegere) {
     document.getElementById("scor-misiune").textContent =
         "⭐ " + scorMisiune + " XP";
 
-    zona.querySelectorAll("button").forEach(function(buton) {
+    zona.querySelectorAll(".mission-answer").forEach(function(buton) {
+
         buton.disabled = true;
+
     });
 
     const urmator = document.createElement("button");
@@ -337,7 +586,7 @@ function verificaRaspunsMisiune(alegere) {
     urmator.classList.add("start-button");
 
     urmator.textContent =
-        indexMisiune === intrebariMisiune.length - 1
+        indexMisiune === intrebareLista().length - 1
             ? "Finalizează misiunea 🏆"
             : "Următoarea întrebare →";
 
@@ -345,7 +594,7 @@ function verificaRaspunsMisiune(alegere) {
 
         indexMisiune++;
 
-        if (indexMisiune < intrebariMisiune.length) {
+        if (indexMisiune < intrebareLista().length) {
 
             afiseazaIntrebareMisiune();
 
@@ -361,178 +610,138 @@ function verificaRaspunsMisiune(alegere) {
 
 }
 
+function intrebareLista() {
 
-// ===== FINALIZAREA MISIUNII =====
+    return misiuni[nivelCurent - 1].intrebari;
+
+}
+
+
+// 9. FINALIZAREA MISIUNII SI RECOMPENSELE
 
 function finalizeazaMisiune() {
+
+    const misiune = misiuni[nivelCurent - 1];
+
+    const primaFinalizare =
+        !misiuniFinalizate.includes(nivelCurent);
+
+    let bonus = 0;
+
+    if (primaFinalizare) {
+
+        // Salvăm misiunea finalizată
+        misiuniFinalizate.push(nivelCurent);
+
+        // Bonus de 20 XP pentru finalizarea misiunii
+        bonus = 20;
+
+        xpTotal += scorMisiune + bonus;
+
+        // Acordăm insigna
+        insigneObtinue.push(misiune.insigna);
+
+        // Deblocăm următorul sat
+        nivelDeblocat = Math.max(
+            nivelDeblocat,
+            Math.min(5, nivelCurent + 1)
+        );
+
+    }
+
+    salveazaProgresAventura();
+
+    actualizeazaProgresAventura();
 
     document.getElementById("progres-misiune").textContent =
         "🏆 Misiune finalizată!";
 
+    document.getElementById("scor-misiune").textContent =
+        "⭐ " + scorMisiune + " XP";
+
     document.getElementById("intrebare-misiune").textContent =
-        "🎉 Felicitări, detectivule! Ai descoperit misterul satului!";
+        "🎉 Felicitări, detectivule!";
 
     document.getElementById("raspunsuri-misiune").innerHTML = "";
 
-    document.getElementById("mesaj-misiune").textContent =
-        "Ai obținut " + scorMisiune +
-        " XP din 50 posibile!";
+    let mesajFinal =
+        "Ai obținut " + scorMisiune + " XP din răspunsuri.";
 
-    const butonReincepere = document.createElement("button");
+    if (primaFinalizare) {
 
-    butonReincepere.classList.add("start-button");
-    butonReincepere.textContent = "🔄 Reia misiunea";
+        mesajFinal +=
+            " Ai primit încă 20 XP bonus și insigna: " +
+            misiune.insigna + "!";
 
-    butonReincepere.addEventListener("click", function() {
+        if (nivelCurent < 5) {
 
-        indexMisiune = 0;
-        scorMisiune = 0;
+            mesajFinal +=
+                " Următoarea locație a fost deblocată! 🔓";
 
-        afiseazaIntrebareMisiune();
-
-    });
-
-    document.getElementById("raspunsuri-misiune")
-        .appendChild(butonReincepere);
-
-}
-
-
-// ===== ÎNAPOI LA HARTĂ =====
-
-document.getElementById("inapoi-harta").addEventListener("click", function() {
-
-    misiuneContainer.hidden = true;
-
-    antetAventura.hidden = false;
-    hartaAventura.hidden = false;
-
-});
-
-
- // ===== MISIUNEA SATUL MISTERIOS =====
-
-const intrebariMisiune = [
-    {
-        text: "Într-un sat sunt 3 case. Fiecare are 2 ferestre. Câte ferestre sunt?",
-        variante: ["5", "6", "8"],
-        corect: 1
-    },
-    {
-        text: "Ce număr lipsește: 3, 6, 9, __, 15?",
-        variante: ["10", "12", "13"],
-        corect: 1
-    },
-    {
-        text: "Ana este mai mare decât Maria, iar Maria decât Ioana. Cine este cea mai mică?",
-        variante: ["Ana", "Maria", "Ioana"],
-        corect: 2
-    },
-    {
-        text: "Dacă astăzi este marți, ce zi va fi peste 3 zile?",
-        variante: ["Joi", "Vineri", "Sâmbătă"],
-        corect: 1
-    },
-    {
-        text: "Un fermier are 5 oi. Toate în afară de 2 pleacă. Câte rămân?",
-        variante: ["2", "3", "5"],
-        corect: 0
-    }
-];
-
-let indexMisiune = 0;
-let scorMisiune = 0;
-let raspunsDatMisiune = false;
-
-function afiseazaIntrebareMisiune() {
-    const intrebare = intrebariMisiune[indexMisiune];
-
-    document.getElementById("progres-misiune").textContent =
-        "Întrebarea " + (indexMisiune + 1) +
-        " din " + intrebariMisiune.length;
-
-    document.getElementById("intrebare-misiune").textContent =
-        intrebare.text;
-
-    document.getElementById("mesaj-misiune").textContent = "";
-
-    const zona = document.getElementById("raspunsuri-misiune");
-    zona.innerHTML = "";
-    raspunsDatMisiune = false;
-
-    intrebare.variante.forEach(function(varianta, i) {
-        const buton = document.createElement("button");
-        buton.textContent = varianta;
-
-        buton.addEventListener("click", function() {
-            verificaRaspunsMisiune(i);
-        });
-
-        zona.appendChild(buton);
-    });
-}
-
-function verificaRaspunsMisiune(alegere) {
-    if (raspunsDatMisiune) return;
-
-    raspunsDatMisiune = true;
-
-    const intrebare = intrebariMisiune[indexMisiune];
-    const zona = document.getElementById("raspunsuri-misiune");
-    const mesaj = document.getElementById("mesaj-misiune");
-
-    if (alegere === intrebare.corect) {
-        scorMisiune += 10;
-        mesaj.textContent = "Corect! Ai câștigat 10 XP! ⭐";
-    } else {
-        mesaj.textContent =
-            "Nu chiar! Răspunsul corect era: " +
-            intrebare.variante[intrebare.corect];
-    }
-
-    zona.querySelectorAll("button").forEach(function(buton) {
-        buton.disabled = true;
-    });
-
-    const urmator = document.createElement("button");
-
-    urmator.textContent =
-        indexMisiune === intrebariMisiune.length - 1
-            ? "Finalizează misiunea"
-            : "Următoarea întrebare →";
-
-    urmator.addEventListener("click", function() {
-        indexMisiune++;
-
-        if (indexMisiune < intrebariMisiune.length) {
-            afiseazaIntrebareMisiune();
         } else {
-            finalizeazaMisiune();
+
+            mesajFinal +=
+                " Ai terminat întreaga aventură! 🏆";
+
         }
-    });
 
-    zona.appendChild(urmator);
-}
+    } else {
 
-function finalizeazaMisiune() {
-    document.getElementById("intrebare-misiune").textContent =
-        "🎉 Ai terminat Satul Misterios!";
+        mesajFinal +=
+            " Ai mai parcurs această misiune, deci recompensele nu se acordă din nou.";
 
-    document.getElementById("progres-misiune").textContent =
-        "Misiune finalizată!";
-
-    document.getElementById("raspunsuri-misiune").innerHTML = "";
+    }
 
     document.getElementById("mesaj-misiune").textContent =
-        "Ai obținut " + scorMisiune +
-        " XP din 50 posibile! Felicitări, detectivule!";
+        mesajFinal;
+
 }
 
-// Revenire la hartă
 
-document.getElementById("inapoi-harta").addEventListener("click", function() {
-    document.getElementById("misiune-container").hidden = true;
+// 10. REVENIREA LA HARTA AVENTURII
 
-    aventuraSection.querySelector(".adventure-header").hidden = false;
-    aventuraSection.querySelector(".adventure-map").hidden = false;
+document.getElementById("inapoi-harta").addEventListener(
+    "click",
+    function() {
+
+        misiuneContainer.hidden = true;
+
+        antetAventura.hidden = false;
+
+        hartaAventura.hidden = false;
+
+        actualizeazaProgresAventura();
+
+    }
+);
+
+
+// 11. CLICK PE SATE
+
+niveluriAventura.forEach(function(nivel) {
+
+    nivel.addEventListener("click", function() {
+
+        const numarNivel = Number(nivel.dataset.level);
+
+        if (numarNivel > nivelDeblocat) {
+
+            alert("🔒 Termină misiunea anterioară pentru a debloca acest sat!");
+
+            return;
+
+        }
+
+        deschideMisiune(numarNivel);
+
+    });
+
 });
+
+
+// 12. INITIALIZAREA PROGRESULUI LA DESCHIDEREA SITE-ULUI
+
+actualizeazaProgresAventura();
+
+
+
