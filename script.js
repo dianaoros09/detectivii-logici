@@ -100,6 +100,10 @@ function verifica(alegere) {
     if (alegere === intrebareCurenta.corect) {
     scor += 10;
     raspunsuriCorecte++;
+    xpTotal += 10;
+    salveazaProgresAventura();
+    actualizeazaProgresAventura();
+        
     zonaMesaj.textContent = "Corect! Ai câștigat 10 puncte! ⭐";
     actualizeazaProgres();
 } else {
