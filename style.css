@@ -848,3 +848,62 @@
         margin: 5px 0;
     }
 }
+/* ===== MISIUNEA SATUL MISTERIOS ===== */
+
+#misiune-container {
+    background: #fff0f7;
+    border: 2px solid #f3b4d2;
+    border-radius: 20px;
+    padding: 25px;
+    margin: 25px auto;
+    max-width: 750px;
+    text-align: center;
+}
+
+.mission-intro {
+    color: #555;
+    line-height: 1.6;
+}
+
+.mission-progress {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #159a9c;
+    font-weight: bold;
+}
+
+#intrebare-misiune {
+    color: #b94c87;
+    margin: 25px 0;
+}
+
+.mission-answer {
+    display: inline-block;
+    margin: 8px;
+    padding: 12px 22px;
+    border: 2px solid #e85d9e;
+    border-radius: 12px;
+    background: white;
+    color: #444;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+.mission-answer:hover:not(:disabled) {
+    background: #fce0ef;
+    transform: translateY(-2px);
+}
+
+.mission-answer:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+#mesaj-misiune {
+    color: #159a9c;
+    font-weight: bold;
+    margin: 20px 0;
+}
