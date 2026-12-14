@@ -389,8 +389,8 @@ const misiuni = [
             },
             {
                 text: "Un cod are suma cifrelor egală cu 12. Care variantă respectă regula?",
-                variante: ["345", "426", "531"],
-                corect: 1
+variante: ["345", "425", "531"],
+corect: 0
             }
         ]
     }
