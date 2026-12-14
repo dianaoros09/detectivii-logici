@@ -907,3 +907,37 @@
     font-weight: bold;
     margin: 20px 0;
 }
+/* ===== XP SI INSIGNE ===== */
+
+#insigne-total {
+    color: #b94c87;
+    font-weight: bold;
+    margin-top: 10px;
+    background: #fff0f7;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+#scor-misiune {
+    color: #159a9c;
+    font-weight: bold;
+    font-size: 17px;
+}
+
+.adventure-node.locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.adventure-node.unlocked {
+    opacity: 1;
+    cursor: pointer;
+}
+
+.adventure-node {
+    transition: transform 0.2s ease;
+}
+
+.adventure-node.unlocked:hover {
+    transform: translateY(-4px);
+}
